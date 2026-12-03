@@ -16,3 +16,6 @@ services:
     arguments: ['@origins_qa.cache_toggle']
     tags:
       - { name: event_subscriber }
+  origins_qa.fastly_page_purger:
+    class: Drupal\origins_qa\FastlyPagePurger
+    arguments: ['@logger.channel.origins_qa', '@?fastly.api']
