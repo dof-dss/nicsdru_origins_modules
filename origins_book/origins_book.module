@@ -265,6 +265,19 @@ function origins_book_update_root_toc_flag(NodeInterface $entity, ?array $book):
   if ($book['bid'] === $book['nid']) {
     /* @var \Drupal\flag\FlagServiceInterface $flag_service */
     $flag_service = \Drupal::service('flag');
+    $toc_flag = $flag_service->getFlagById('disable_toc');
+
+    // Early return if the flag does not exist.
+    if (!$toc_flag instanceof FlagInterface) {
+      return;
+    }
+
+    // Early return if the flag is not enabled on the node bundle.
+    $bundles = $toc_flag->getBundles();
+    if ($bundles && !in_array($entity->bundle(), $bundles, TRUE)) {
+      return;
+    }
+
     /* @var \Drupal\flag\FlagCountManagerInterface $flag_count_service */
     $flag_count_service = \Drupal::service('flag.count');
 
@@ -274,12 +287,8 @@ function origins_book_update_root_toc_flag(NodeInterface $entity, ?array $book):
       return;
     }
 
-    $toc_flag = $flag_service->getFlagById('disable_toc');
-
     // Flag the content to disable the toc.
-    if ($toc_flag instanceof FlagInterface) {
-      $flag_service->flag($toc_flag, $entity);
-    }
+    $flag_service->flag($toc_flag, $entity);
   }
 }
 
