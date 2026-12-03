@@ -79,6 +79,17 @@ origins_qa.caching.toggle:
   options:
     _admin_route: TRUE
     no_cache: TRUE
+origins_qa.fastly.purge_page:
+  path: '/admin/origins/qa/fastly/purge-page'
+  defaults:
+    _title: 'Purge page from Fastly'
+    _controller: '\Drupal\origins_qa\Controller\FastlyPurgeController::purge'
+  requirements:
+    _permission: 'view qa toolbar'
+    _csrf_token: 'TRUE'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
 origins_qa.delete_test_nodes:
   path: '/admin/origins/qa/delete-test-nodes'
   defaults:

@@ -27,11 +27,14 @@ final class ToolbarHandler implements ContainerInjectionInterface {
    *   The string translation service.
    * @param \Drupal\origins_qa\CacheToggle $cacheToggle
    *   The cache toggle service.
+   * @param \Drupal\origins_qa\FastlyPagePurger $fastlyPagePurger
+   *   The Fastly page purger service.
    */
   public function __construct(
     protected AccountProxyInterface $account,
     TranslationInterface $string_translation,
     protected CacheToggle $cacheToggle,
+    protected FastlyPagePurger $fastlyPagePurger,
   ) {
     $this->stringTranslation = $string_translation;
   }
@@ -44,6 +47,7 @@ final class ToolbarHandler implements ContainerInjectionInterface {
       $container->get('current_user'),
       $container->get('string_translation'),
       $container->get('origins_qa.cache_toggle'),
+      $container->get('origins_qa.fastly_page_purger'),
     );
   }
 
@@ -87,6 +91,13 @@ final class ToolbarHandler implements ContainerInjectionInterface {
       $links['toggle_caching'] = [
         'title' => $caching_disabled ? $this->t('Enable caching') : $this->t('Disable caching'),
         'url' => Url::fromRoute('origins_qa.caching.toggle', ['status' => $caching_disabled ? 'enable' : 'disable']),
+      ];
+    }
+
+    if ($this->fastlyPagePurger->isAvailable()) {
+      $links['fastly_purge_page'] = [
+        'title' => $this->t('Purge this page from Fastly'),
+        'url' => Url::fromRoute('origins_qa.fastly.purge_page'),
       ];
     }
 
