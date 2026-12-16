@@ -539,9 +539,9 @@ function origins_workflow_form_revision_overview_form_alter(&$form, FormStateInt
   // Fetch the child elements (rows) for the table render array.
   $rows = Element::children($table);
 
-  // If revisions bulk select is present, offset the revision ID so the checkboxes remain in the first column.
-  $can_bulk_select = \Drupal::moduleHandler()->moduleExists('revisions_bulk_operations') && \Drupal::currentUser()->hasPermission('bulk select revisions');
-  $offset = $can_bulk_select ? 1 : 0;
+  // If Entity Revisions Bulk Delete has added its checkbox column, offset the
+  // revision ID so the checkboxes remain in the first column.
+  $offset = isset($table['#header']['bulk_delete']) ? 1 : 0;
 
   // Insert the 'Revision No.' title into the correct table column.
   $table['#header'] = array_slice($table['#header'], 0, $offset, TRUE)

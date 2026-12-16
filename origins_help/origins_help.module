@@ -73,16 +73,13 @@ function origins_help_mail($key, &$message, $params) {
  * Implements hook_tour_tips_alter().
  */
 function origins_help_tour_tips_alter(array &$tour_tips, EntityInterface $entity) {
-  // Revisions Bulk Operations adds an extra column at the start of the table so
-  // we need to bump the child index for each selector referencing that table.
-  if ($entity->id() === 'origins_revisions' && \Drupal::moduleHandler()->moduleExists('revisions_bulk_operations')) {
-    if (\Drupal::currentUser()->hasPermission('bulk select revisions')) {
-      $child_index = 2;
-      foreach ($tour_tips as $tour_tip) {
-        if (str_starts_with($tour_tip->get('selector'), '#edit-node-revisions-table > thead:nth-child(2) > tr:nth-child(1)')) {
-          $tour_tip->set('selector', '#edit-node-revisions-table > thead:nth-child(2) > tr:nth-child(1) > th:nth-child(' . $child_index++ . ')');
-        }
-      }
+  if ($entity->id() !== 'origins_revisions') {
+    return;
+  }
+  foreach ($tour_tips as $tour_tip) {
+    $selector = (string) $tour_tip->get('selector');
+    if (str_starts_with($selector, '#edit-node-revisions-table > thead')) {
+      $tour_tip->set('selector', preg_replace('/th:nth-child\((\d+)\)$/', 'th:nth-child($1 of :not(.select-all))', $selector));
     }
   }
 }
