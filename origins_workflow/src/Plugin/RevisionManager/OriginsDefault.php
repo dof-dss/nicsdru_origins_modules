@@ -32,10 +32,10 @@ final class OriginsDefault extends RevisionManagerBase {
     array $configuration,
     string $plugin_id,
     mixed $plugin_definition,
-    protected EntityTypeManagerInterface $entityTypeManager,
+    EntityTypeManagerInterface $entity_type_manager,
     protected Connection $database,
   ) {
-    parent::__construct($configuration, $plugin_id, $plugin_definition, $entityTypeManager);
+    parent::__construct($configuration, $plugin_id, $plugin_definition, $entity_type_manager);
     $this->setConfiguration($configuration);
   }
 

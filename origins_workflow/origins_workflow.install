@@ -5,7 +5,9 @@
  * Install, update and uninstall functions for the origins workflow module.
  */
 
+use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Config\FileStorage;
+use Drupal\Core\Extension\ModuleWeight;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
 
@@ -18,7 +20,12 @@ function origins_workflow_install() {
   // Assign a weight 1 higher than pathauto to ensure that alias
   // handling in origins_workflow_entity_update is not negated
   // by post save processing in pathauto.
-  module_set_weight('origins_workflow', 2);
+  DeprecationHelper::backwardsCompatibleCall(
+    \Drupal::VERSION,
+    '11.5.0',
+    fn () => \Drupal::service(ModuleWeight::class)->set('origins_workflow', 2),
+    fn () => module_set_weight('origins_workflow', 2),
+  );
 
   // Assign user 1 the "administrator" role.
   $user = User::load(1);
