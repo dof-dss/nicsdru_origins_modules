@@ -71,6 +71,9 @@ final class ToolbarHandler implements ContainerInjectionInterface {
       return $items;
     }
 
+    $is_production = !$this->cacheToggle->isAvailable();
+    $caching_disabled = $this->cacheToggle->isDisabled();
+
     $links = [
       'qa_accounts' => [
         'title' => $this->t('QA accounts'),
@@ -84,14 +87,23 @@ final class ToolbarHandler implements ContainerInjectionInterface {
         'title' => $this->t('Disable QA accounts'),
         'url' => Url::fromRoute('origins_qa.manager.toggleAll', ['action' => 'disable']),
       ],
-    ];
-
-    $caching_disabled = $this->cacheToggle->isDisabled();
-    if ($this->cacheToggle->isAvailable()) {
-      $links['toggle_caching'] = [
+      'toggle_caching' => [
         'title' => $caching_disabled ? $this->t('Enable caching') : $this->t('Disable caching'),
         'url' => Url::fromRoute('origins_qa.caching.toggle', ['status' => $caching_disabled ? 'enable' : 'disable']),
-      ];
+      ],
+    ];
+
+    // These options are shown but cannot be used on production. A link
+    // without a URL is rendered as plain text by the links theme.
+    if ($is_production) {
+      foreach (['enable_all', 'disable_all', 'toggle_caching'] as $key) {
+        unset($links[$key]['url']);
+        $links[$key]['attributes'] = [
+          'class' => ['origins-qa-link--disabled'],
+          'aria-disabled' => 'true',
+          'title' => $this->t('Not available on the production environment.'),
+        ];
+      }
     }
 
     if ($this->fastlyPagePurger->isAvailable()) {
@@ -101,7 +113,7 @@ final class ToolbarHandler implements ContainerInjectionInterface {
       ];
     }
 
-    if ($this->cacheToggle->isAvailable()) {
+    if (!$is_production) {
       $links['delete_test_nodes'] = [
         'title' => $this->t('Delete automated test nodes'),
         'url' => Url::fromRoute('origins_qa.delete_test_nodes'),

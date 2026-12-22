@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\origins_content_issue\Form;
 
+use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -14,6 +15,7 @@ use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\RendererInterface;
+use Drupal\file\Upload\FormFileUploader;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -36,6 +38,7 @@ final class SettingsForm extends ConfigFormBase implements ContainerInjectionInt
     protected RendererInterface $renderer,
     protected EntityFieldManagerInterface $entityFieldManager,
     protected FileSystemInterface $fileSystem,
+    protected ?FormFileUploader $formFileUploader = NULL,
   ) {
     parent::__construct($config_factory, $type_config);
     $this->modulePath = $module_handler->getModule('origins_content_issue')->getPath();
@@ -52,6 +55,8 @@ final class SettingsForm extends ConfigFormBase implements ContainerInjectionInt
       $container->get('renderer'),
       $container->get('entity_field.manager'),
       $container->get('file_system'),
+      // @todo Inject directly once the minimum core version is 11.5.
+      $container->has(FormFileUploader::class) ? $container->get(FormFileUploader::class) : NULL,
     );
   }
 
@@ -92,7 +97,7 @@ final class SettingsForm extends ConfigFormBase implements ContainerInjectionInt
     $form['notifications']['notify_on_create'] = [
       '#type' => 'checkbox',
       '#description' => $this->t('Email assigned to when a new issue is created.'),
-      '#default_value' => (boolean) $this->config('origins_content_issue.settings')->get('notify_on_create') ?? TRUE,
+      '#default_value' => (bool) $this->config('origins_content_issue.settings')->get('notify_on_create') ?? TRUE,
       '#wrapper_attributes' => ['class' => ['container-inline']],
     ];
 
@@ -115,7 +120,7 @@ final class SettingsForm extends ConfigFormBase implements ContainerInjectionInt
     $form['notifications']['notify_on_comment'] = [
       '#type' => 'checkbox',
       '#description' => $this->t('Email assigned to and reported by when comments are created or edited.'),
-      '#default_value' => (boolean) $this->config('origins_content_issue.settings')->get('notify_on_comment') ?? TRUE,
+      '#default_value' => (bool) $this->config('origins_content_issue.settings')->get('notify_on_comment') ?? TRUE,
       '#wrapper_attributes' => ['class' => ['container-inline']],
     ];
 
@@ -253,7 +258,13 @@ final class SettingsForm extends ConfigFormBase implements ContainerInjectionInt
       $this->fileSystem->prepareDirectory($custom_icon_directory, FileSystemInterface::CREATE_DIRECTORY);
 
       // Handle the upload manually.
-      if ($file = file_save_upload('custom_icon', $validators, $custom_icon_directory, 0, FileExists::Replace)) {
+      $file = DeprecationHelper::backwardsCompatibleCall(
+        \Drupal::VERSION,
+        '11.5.0',
+        fn () => $this->formFileUploader->saveFormUploadedFiles('custom_icon', $validators, $custom_icon_directory, 0, FileExists::Replace),
+        fn () => file_save_upload('custom_icon', $validators, $custom_icon_directory, 0, FileExists::Replace),
+      );
+      if ($file) {
         $file->setPermanent();
         $file->save();
 
