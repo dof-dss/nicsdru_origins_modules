@@ -12,6 +12,7 @@ use Drupal\Core\Url;
 use Drupal\user\Entity\User;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Controller for Origins QA.
@@ -179,6 +180,10 @@ final class QaAccountsManager extends ControllerBase {
    * Toggles all QA accounts to either active or blocked.
    */
   public function toggleAll($action) {
+    if (getenv('PLATFORM_ENVIRONMENT_TYPE') === 'production') {
+      throw new AccessDeniedHttpException('QA accounts cannot be enabled or disabled in bulk on a production environment.');
+    }
+
     $accounts = $this->entityTypeManager()
       ->getListBuilder('user')
       ->getStorage()

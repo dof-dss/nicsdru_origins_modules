@@ -10,3 +10,10 @@
 .toolbar .toolbar-tray-horizontal .toolbar-menu {
   float: left; /* LTR */
 }
+
+.toolbar .toolbar-tray .origins-qa-link--disabled {
+  display: block;
+  padding: 1em 1.3333em;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
