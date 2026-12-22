@@ -74,6 +74,9 @@ final class DeleteTestEntitiesBatch {
     if ($success) {
       $messenger->addStatus(\t('Deleted @count of automated test content.', ['@count' => $count]));
     }
+    else {
+      $messenger->addError(\t('An error occurred after deleting @count of automated test content. Check the logs and try again.', ['@count' => $count]));
+    }
 
     $failed = (array) ($results['failed'] ?? []);
     if ($failed !== []) {
@@ -90,9 +93,6 @@ final class DeleteTestEntitiesBatch {
         '#items' => $items,
       ];
       $messenger->addWarning(\Drupal::service('renderer')->renderInIsolation($build));
-    }
-    else {
-      $messenger->addError(\t('An error occurred after deleting @count of automated test content. Check the logs and try again.', ['@count' => $count]));
     }
 
     \Drupal::logger('origins_qa')->notice('Deleted @count of automated test content.', ['@count' => $count]);
